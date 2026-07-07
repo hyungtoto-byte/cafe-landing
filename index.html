@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aroma Cafe</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            color: #2c2c2c;
+            background: #faf8f5;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 22px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.28);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+        }
+
+        .logo {
+            color: #fff;
+            font-size: 1.6rem;
+            font-weight: bold;
+            letter-spacing: 6px;
+            text-decoration: none;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 40px;
+        }
+
+        nav ul li a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 0.8rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            opacity: 0.9;
+            transition: opacity 0.2s;
+        }
+
+        nav ul li a:hover {
+            opacity: 1;
+        }
+
+        /* Hero */
+        .hero {
+            height: 100vh;
+            background: url('https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=1800&q=85') center/cover no-repeat;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.48);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            color: #fff;
+        }
+
+        .hero-content p.subtitle {
+            font-size: 0.85rem;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            opacity: 0.75;
+            margin-bottom: 20px;
+        }
+
+        .hero-content h1 {
+            font-size: 5rem;
+            letter-spacing: 12px;
+            margin-bottom: 24px;
+            line-height: 1;
+        }
+
+        .hero-content p.desc {
+            font-size: 1.05rem;
+            letter-spacing: 2px;
+            margin-bottom: 44px;
+            opacity: 0.85;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 14px 44px;
+            border: 1.5px solid #fff;
+            color: #fff;
+            text-decoration: none;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            font-size: 0.78rem;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: #fff;
+            color: #2c2c2c;
+        }
+
+        .btn-dark {
+            border-color: #3d2b1f;
+            color: #3d2b1f;
+        }
+
+        .btn-dark:hover {
+            background: #3d2b1f;
+            color: #fff;
+        }
+
+        /* About */
+        .about-section {
+            background: #fff;
+            padding: 0;
+        }
+
+        .about {
+            display: flex;
+            align-items: stretch;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .about img {
+            width: 50%;
+            height: 580px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .about-text {
+            padding: 80px 70px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .about-text .label {
+            font-size: 0.75rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: #b08c6e;
+            margin-bottom: 18px;
+        }
+
+        .about-text h2 {
+            font-size: 2.4rem;
+            color: #3d2b1f;
+            letter-spacing: 3px;
+            margin-bottom: 28px;
+            line-height: 1.3;
+        }
+
+        .about-text p {
+            line-height: 1.95;
+            color: #777;
+            margin-bottom: 16px;
+            font-size: 0.97rem;
+        }
+
+        /* Menu */
+        .menu-section {
+            background: #faf8f5;
+            padding: 100px 60px;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-title .label {
+            font-size: 0.75rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: #b08c6e;
+            margin-bottom: 14px;
+            display: block;
+        }
+
+        .section-title h2 {
+            font-size: 2.4rem;
+            letter-spacing: 6px;
+            color: #3d2b1f;
+            margin-bottom: 14px;
+        }
+
+        .section-title p {
+            color: #aaa;
+            letter-spacing: 2px;
+            font-size: 0.9rem;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 28px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .menu-card {
+            background: #fff;
+            overflow: hidden;
+            box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+        }
+
+        .menu-card .img-wrap {
+            overflow: hidden;
+            height: 240px;
+        }
+
+        .menu-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+
+        .menu-card:hover img {
+            transform: scale(1.06);
+        }
+
+        .menu-card-body {
+            padding: 28px;
+        }
+
+        .menu-card-body h3 {
+            font-size: 1.1rem;
+            color: #3d2b1f;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .menu-card-body p {
+            color: #aaa;
+            font-size: 0.88rem;
+            line-height: 1.7;
+        }
+
+        .menu-card-body .price {
+            margin-top: 16px;
+            font-size: 1rem;
+            color: #7b5c40;
+            letter-spacing: 1px;
+        }
+
+        /* Atmosphere Band */
+        .atmosphere {
+            height: 440px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .atmosphere img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .atmosphere::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(30, 16, 6, 0.38);
+        }
+
+        .atmosphere-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1;
+            color: #fff;
+            text-align: center;
+        }
+
+        .atmosphere-text h3 {
+            font-size: 2rem;
+            letter-spacing: 8px;
+            margin-bottom: 14px;
+        }
+
+        .atmosphere-text p {
+            font-size: 0.88rem;
+            letter-spacing: 3px;
+            opacity: 0.8;
+        }
+
+        /* Contact */
+        .contact-section {
+            background: #3d2b1f;
+            color: #fff;
+            padding: 100px 60px;
+        }
+
+        .contact-section .section-title h2 {
+            color: #e8d5b7;
+        }
+
+        .contact-section .section-title p {
+            color: #9e7f62;
+        }
+
+        .contact-section .section-title .label {
+            color: #9e7f62;
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            max-width: 860px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .contact-item h4 {
+            font-size: 0.72rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: #c4a882;
+            margin-bottom: 16px;
+        }
+
+        .contact-item p {
+            font-size: 0.95rem;
+            line-height: 1.8;
+            color: #e8d5b7;
+        }
+
+        .divider {
+            width: 40px;
+            height: 1px;
+            background: #7a5a3e;
+            margin: 0 auto 16px;
+        }
+
+        /* Footer */
+        footer {
+            background: #1a120a;
+            color: #4a3826;
+            text-align: center;
+            padding: 28px;
+            font-size: 0.78rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav>
+        <a href="#home" class="logo">AROMA</a>
+        <ul>
+            <li><a href="#about">About</a></li>
+            <li><a href="#menu">Menu</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <p class="subtitle">Seoul, Yeonnam-dong</p>
+            <h1>AROMA<br>CAFE</h1>
+            <p class="desc">A place where every cup tells a story</p>
+            <a href="#menu" class="btn">View Menu</a>
+        </div>
+    </section>
+
+    <!-- About -->
+    <section class="about-section" id="about">
+        <div class="about">
+            <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=900&q=85" alt="Cafe Interior">
+            <div class="about-text">
+                <p class="label">Our Story</p>
+                <h2>A Quiet Corner<br>in the City</h2>
+                <p>2018년, 연남동의 한적한 골목 끝에서 시작된 아로마 카페는 도시의 소음 속에서 잠시 쉬어갈 수 있는 공간을 꿈꿨습니다.</p>
+                <p>엄선된 싱글 오리진 원두와 장인의 손길로 내려지는 커피, 매일 아침 직접 구운 베이커리. 작은 것 하나에도 정성을 담습니다.</p>
+                <p>아로마 카페는 당신의 하루에 작은 쉼표가 되고자 합니다.</p>
+                <a href="#menu" class="btn btn-dark" style="margin-top: 32px; display: inline-block;">See Our Menu</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Menu -->
+    <section class="menu-section" id="menu">
+        <div class="section-title">
+            <span class="label">What We Serve</span>
+            <h2>SIGNATURE MENU</h2>
+            <p>Crafted with care, served with love</p>
+        </div>
+        <div class="menu-grid">
+            <div class="menu-card">
+                <div class="img-wrap">
+                    <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=600&q=80" alt="Signature Latte">
+                </div>
+                <div class="menu-card-body">
+                    <h3>Signature Latte</h3>
+                    <p>부드러운 마이크로폼 우유와 진한 에스프레소가 만나는 아로마의 대표 메뉴입니다.</p>
+                    <div class="price">6,500원</div>
+                </div>
+            </div>
+            <div class="menu-card">
+                <div class="img-wrap">
+                    <img src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=600&q=80" alt="Espresso">
+                </div>
+                <div class="menu-card-body">
+                    <h3>Classic Espresso</h3>
+                    <p>엄선된 블렌드 원두로 추출한 진하고 묵직한 한 잔의 클래식 에스프레소입니다.</p>
+                    <div class="price">4,500원</div>
+                </div>
+            </div>
+            <div class="menu-card">
+                <div class="img-wrap">
+                    <img src="https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=600&q=80" alt="Butter Croissant">
+                </div>
+                <div class="menu-card-body">
+                    <h3>Butter Croissant</h3>
+                    <p>매일 아침 직접 구워내는 바삭하고 풍미 가득한 프랑스식 버터 크루아상입니다.</p>
+                    <div class="price">4,000원</div>
+                </div>
+            </div>
+            <div class="menu-card">
+                <div class="img-wrap">
+                    <img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=600&q=80" alt="Cold Brew">
+                </div>
+                <div class="menu-card-body">
+                    <h3>Cold Brew</h3>
+                    <p>12시간 저온 추출로 완성된 부드럽고 깊은 풍미의 콜드브루입니다.</p>
+                    <div class="price">6,000원</div>
+                </div>
+            </div>
+            <div class="menu-card">
+                <div class="img-wrap">
+                    <img src="https://images.unsplash.com/photo-1541167760496-1628856ab772?w=600&q=80" alt="Flat White">
+                </div>
+                <div class="menu-card-body">
+                    <h3>Flat White</h3>
+                    <p>진한 리스트레토에 실키한 우유 거품이 조화를 이루는 호주식 플랫 화이트입니다.</p>
+                    <div class="price">5,500원</div>
+                </div>
+            </div>
+            <div class="menu-card">
+                <div class="img-wrap">
+                    <img src="https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=600&q=80" alt="Daily Cake">
+                </div>
+                <div class="menu-card-body">
+                    <h3>Daily Cake</h3>
+                    <p>매일 달라지는 시즌 케이크. 오늘은 어떤 케이크가 기다리고 있을까요?</p>
+                    <div class="price">7,500원</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Atmosphere Band -->
+    <div class="atmosphere">
+        <img src="https://images.unsplash.com/photo-1445116572660-236099ec97a0?w=1800&q=85" alt="Cafe Atmosphere">
+        <div class="atmosphere-text">
+            <h3>YOUR DAILY RITUAL</h3>
+            <p>Every morning begins with a perfect cup</p>
+        </div>
+    </div>
+
+    <!-- Contact -->
+    <section class="contact-section" id="contact">
+        <div class="section-title">
+            <span class="label">Visit Us</span>
+            <h2>FIND US</h2>
+            <p>Always happy to see you</p>
+        </div>
+        <div class="contact-grid">
+            <div class="contact-item">
+                <h4>Location</h4>
+                <div class="divider"></div>
+                <p>서울특별시 마포구<br>연남동 123-45</p>
+            </div>
+            <div class="contact-item">
+                <h4>Hours</h4>
+                <div class="divider"></div>
+                <p>월요일 - 금요일<br>08:00 - 21:00<br><br>토요일 - 일요일<br>09:00 - 22:00</p>
+            </div>
+            <div class="contact-item">
+                <h4>Contact</h4>
+                <div class="divider"></div>
+                <p>02-1234-5678<br>hello@aromacafe.kr</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>2024 Aroma Cafe. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>
