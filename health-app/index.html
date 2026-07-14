@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1E7A57">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="건강 체크리스트로 내 몸 상태를 추적하는 자가 관리 앱">
+</head>
+<body>
+<title>몸신호 — 나의 건강 주도권</title>
+<style>
+:root{
+  --bg:#F6F8F3; --card:#FFFFFF; --card2:#EFF4EC; --ink:#1D2A22; --sub:#5C6B62; --faint:#8A968E;
+  --line:#DDE6DC; --acc:#1E7A57; --acc-deep:#14563E; --acc-soft:#E3F0E8; --on-acc:#FFFFFF;
+  --good:#2E9E6B; --good-bg:#E2F3E9; --mid:#C58A14; --mid-bg:#F7EDD4; --warn:#D2691E; --warn-bg:#FAE7D8; --bad:#CC3F3F; --bad-bg:#F9E2E2;
+  --none:#9AA69D; --none-bg:#EDF0EC; --shadow:0 1px 3px rgba(29,42,34,.08),0 4px 14px rgba(29,42,34,.06);
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#111A15; --card:#1A2620; --card2:#22302A; --ink:#E7EFE9; --sub:#A5B4AA; --faint:#77857C;
+  --line:#2C3B33; --acc:#4CB98C; --acc-deep:#8ED9BA; --acc-soft:#1F3B2F; --on-acc:#0C1811;
+  --good:#43B57F; --good-bg:#1D3A2C; --mid:#E0B04A; --mid-bg:#3A2F1B; --warn:#EE8B54; --warn-bg:#3F2A1C; --bad:#E36A6A; --bad-bg:#41211F; --none:#77857C; --none-bg:#232E28;
+  --shadow:0 1px 3px rgba(0,0,0,.4);
+}}
+:root[data-theme="dark"]{
+  --bg:#111A15; --card:#1A2620; --card2:#22302A; --ink:#E7EFE9; --sub:#A5B4AA; --faint:#77857C;
+  --line:#2C3B33; --acc:#4CB98C; --acc-deep:#8ED9BA; --acc-soft:#1F3B2F; --on-acc:#0C1811;
+  --good:#43B57F; --good-bg:#1D3A2C; --mid:#E0B04A; --mid-bg:#3A2F1B; --warn:#EE8B54; --warn-bg:#3F2A1C; --bad:#E36A6A; --bad-bg:#41211F; --none:#77857C; --none-bg:#232E28;
+  --shadow:0 1px 3px rgba(0,0,0,.4);
+}
+:root[data-theme="light"]{
+  --bg:#F6F8F3; --card:#FFFFFF; --card2:#EFF4EC; --ink:#1D2A22; --sub:#5C6B62; --faint:#8A968E;
+  --line:#DDE6DC; --acc:#1E7A57; --acc-deep:#14563E; --acc-soft:#E3F0E8; --on-acc:#FFFFFF;
+  --good:#2E9E6B; --good-bg:#E2F3E9; --mid:#C58A14; --mid-bg:#F7EDD4; --warn:#D2691E; --warn-bg:#FAE7D8; --bad:#CC3F3F; --bad-bg:#F9E2E2;
+  --none:#9AA69D; --none-bg:#EDF0EC; --shadow:0 1px 3px rgba(29,42,34,.08),0 4px 14px rgba(29,42,34,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:16.5px}
+body{background:var(--bg);color:var(--ink);
+  font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","맑은 고딕",sans-serif;
+  line-height:1.55; font-variant-numeric:tabular-nums;}
+#app{max-width:480px;margin:0 auto;min-height:100vh;padding:0 0 84px}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+h1,h2,h3{line-height:1.3;text-wrap:balance}
+.view{padding:18px 16px 8px;display:flex;flex-direction:column;gap:14px;animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.view{animation:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.card.tint{background:var(--card2)}
+.eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.09em;color:var(--acc);text-transform:uppercase}
+.h-title{font-size:1.25rem;font-weight:800}
+.sub{color:var(--sub);font-size:.86rem}
+.small{font-size:.8rem;color:var(--faint)}
+.row{display:flex;align-items:center;gap:10px}
+.spread{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:12px 18px;
+  border-radius:13px;font-weight:700;font-size:1rem;background:var(--acc);color:var(--on-acc);width:100%;transition:filter .15s}
+.btn:active{filter:brightness(.92)}
+.btn.ghost{background:var(--card);color:var(--acc);border:1.5px solid var(--acc)}
+.btn.soft{background:var(--acc-soft);color:var(--acc-deep)}
+.btn.slim{min-height:42px;padding:8px 14px;font-size:.9rem;width:auto;border-radius:11px}
+.btn:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* pills */
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;font-size:.78rem;font-weight:700;white-space:nowrap;flex:none}
+.pill.g0{background:var(--good-bg);color:var(--good)} .pill.g1{background:var(--mid-bg);color:var(--mid)}
+.pill.g2{background:var(--warn-bg);color:var(--warn)} .pill.g3{background:var(--bad-bg);color:var(--bad)}
+.pill.gx{background:var(--none-bg);color:var(--none)}
+/* status board */
+.board{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sysCell{border:1px solid var(--line);border-radius:13px;padding:10px 12px;background:var(--card);display:flex;flex-direction:column;gap:3px}
+.sysCell .nm{font-weight:700;font-size:.88rem;white-space:nowrap}
+.sysCell .sc{font-size:.78rem;color:var(--sub)}
+.stripe{border-left-width:5px}
+.stripe.g0{border-left-color:var(--good)} .stripe.g1{border-left-color:var(--mid)}
+.stripe.g2{border-left-color:var(--warn)} .stripe.g3{border-left-color:var(--bad)} .stripe.gx{border-left-color:var(--none)}
+/* nav */
+nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:var(--card);border-top:1px solid var(--line)}
+nav .in{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 max(9px,env(safe-area-inset-bottom));
+  font-size:.68rem;font-weight:600;color:var(--faint)}
+nav button.on{color:var(--acc)} nav button .ic{font-size:1.25rem;line-height:1}
+/* progress */
+.pbar{height:8px;border-radius:99px;background:var(--none-bg);overflow:hidden}
+.pbar>i{display:block;height:100%;border-radius:99px;background:var(--acc);transition:width .3s}
+/* quiz */
+.qCard{min-height:190px;display:flex;flex-direction:column;justify-content:center;gap:8px;text-align:center;padding:26px 18px}
+.qText{font-size:1.22rem;font-weight:800;line-height:1.45}
+.ynRow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ynBtn{min-height:76px;border-radius:15px;font-size:1.1rem;font-weight:800;border:2px solid var(--line);background:var(--card)}
+.ynBtn.yes{border-color:var(--acc);color:var(--acc)} .ynBtn:active{background:var(--acc-soft)}
+.seg{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.seg button{min-height:46px;border:1.5px solid var(--line);border-radius:10px;font-weight:700;background:var(--card);font-size:.95rem}
+.seg button.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.opt3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.opt3 button{min-height:48px;border:1.5px solid var(--line);border-radius:11px;font-weight:700;background:var(--card);font-size:.88rem}
+.opt3 button.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+/* habits */
+.habit{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line)}
+.habit:last-child{border-bottom:none}
+.habit .em{font-size:1.35rem;width:34px;text-align:center}
+.habit .tx{flex:1} .habit .tt{font-weight:700;font-size:.95rem} .habit .ct{font-size:.76rem;color:var(--faint)}
+.chk{width:28px;height:28px;border-radius:9px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;
+  font-size:1rem;color:transparent;flex:none;background:var(--card)}
+.habit.done .chk{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.habit.done .tt{text-decoration:line-through;color:var(--faint)}
+.slotHead{font-size:.78rem;font-weight:800;color:var(--acc);letter-spacing:.06em;margin-top:6px}
+/* misc */
+.notice{font-size:.76rem;color:var(--faint);text-align:center;padding:4px 12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bigNum{font-size:2.6rem;font-weight:800;line-height:1}
+.divider{height:1px;background:var(--line);margin:4px 0}
+.scrollx{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.85rem}
+th,td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--sub);font-weight:700;font-size:.76rem}
+.moodQ{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.moodQ button{min-height:74px;border-radius:14px;font-weight:800;font-size:.95rem;color:#fff;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center}
+.moodQ .qd0{background:#C25450}.moodQ .qd1{background:#D7A13B;color:#3A2E10}.moodQ .qd2{background:#5B7FBF}.moodQ .qd3{background:#3D9970}
+.wordGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.wordGrid button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);font-size:.8rem;font-weight:600;background:var(--card);padding:4px 2px}
+.wordGrid button.on{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--acc-deep);color:var(--bg);
+  padding:10px 20px;border-radius:99px;font-weight:700;font-size:.9rem;z-index:99;box-shadow:var(--shadow);white-space:nowrap;
+  opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.show{opacity:1}
+.dayDot{width:100%;aspect-ratio:1;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:.72rem;color:var(--sub);background:var(--none-bg)}
+.calGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.chipRow{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:6px 12px;border-radius:99px;border:1.5px solid var(--line);font-size:.82rem;font-weight:700;background:var(--card)}
+.chip.on{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.suppBox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card2)}
+details summary{cursor:pointer;font-weight:700;padding:6px 0;list-style:none}
+details summary::before{content:"▸ ";color:var(--acc)} details[open] summary::before{content:"▾ "}
+.backRow{display:flex;align-items:center;gap:8px}
+.backRow button{font-size:1.3rem;padding:4px 10px;color:var(--sub)}
+svg text{font-family:inherit}
+</style>
+
+<div id="app"></div>
+<nav><div class="in" id="nav"></div></nav>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ================= 콘텐츠 DB (건강분석표 엑셀 원본에서 추출) ================= */
+const DB={"systems":["면역","순환","소화","장관","뇌신경","호르몬","호흡","비뇨","골격","피부모발"],"checkItems":[{"id":1,"text":"기운이 없다. 활력이 필요하다","systems":[1,2,3,5,6]},{"id":2,"text":"감기에 자주 걸린다. 아프다","systems":[1,7,10]},{"id":3,"text":"체취 또는 구취","systems":[3,4,5,7,8]},{"id":4,"text":"특정 음식에 대한 소화불량","systems":[1,3]},{"id":5,"text":"일주일에 두번 정도 육식섭취","systems":[2,4,7]},{"id":6,"text":"월경불순, 생리통","systems":[4,6,8]},{"id":7,"text":"빈번한 항생제나 약물사용","systems":[4]},{"id":8,"text":"잦은 음주,과음","systems":[3,4,5,6]},{"id":9,"text":"감정 변화가 심하다","systems":[5,6]},{"id":10,"text":"환절기 알레르기 현상","systems":[1,7,10]},{"id":11,"text":"눈이 침침하다. 아프다","systems":[2,3,10]},{"id":12,"text":"흡연(간접흡연)","systems":[2,7,10]},{"id":13,"text":"집중력, 기억력 저하","systems":[2]},{"id":14,"text":"질병에 대한 저항력 감소","systems":[2]},{"id":15,"text":"식사후 트림, 가스, 복통","systems":[1,3,4]},{"id":16,"text":"스트레스를 받고 있다","systems":[1,2,3,4,5,6,10]},{"id":17,"text":"빈혈증상(앉았다 일어나면 어지럽다)","systems":[1,3,4,6,9,10]},{"id":18,"text":"인스턴트식품 선호","systems":[5,6,9]},{"id":19,"text":"허리가 아프다","systems":[2,4,8,9]},{"id":20,"text":"손발이 차고 저리다","systems":[2,5]},{"id":21,"text":"우울증, 불면증,선잠을 잔다","systems":[4,5,6]},{"id":22,"text":"폐경기","systems":[5,6,9]},{"id":23,"text":"소변이 자주 마렵다","systems":[1,6]},{"id":24,"text":"머리카락이 잘 빠진다","systems":[2,5,6,10]},{"id":25,"text":"관절통증, 어깨아픔(결림)","systems":[1,2,9]},{"id":26,"text":"비만","systems":[1,4,9]},{"id":27,"text":"고혈압,저혈압","systems":[2,4,5,8]},{"id":28,"text":"머리가 아프다(두통)","systems":[5,6]},{"id":29,"text":"식습관(밥을빨리 먹는다)","systems":[3,4,7,10]},{"id":30,"text":"변비,설사","systems":[3,4,5,10]},{"id":31,"text":"식욕부진","systems":[3,4,5,10]},{"id":32,"text":"성욕감퇴,조루증","systems":[1,6,8]},{"id":33,"text":"섬유질 섭취부족","systems":[2,4]},{"id":34,"text":"근육통,경련","systems":[2,5,9]},{"id":35,"text":"손톱이 약하거나 쉽게 부러진다","systems":[3,9]},{"id":36,"text":"건조모발, 손상모발","systems":[3,8]},{"id":37,"text":"많은지방과 콜레스테롤 섭취","systems":[2,3,4]},{"id":38,"text":"불안, 공포, 중압감","systems":[5,6]},{"id":39,"text":"무좀,염증(자궁내막염)","systems":[1,3,4]},{"id":40,"text":"골다공증, 뼈가 약하다","systems":[3,9,10]},{"id":41,"text":"걱정, 근심","systems":[3,5]},{"id":42,"text":"짜증, 분노","systems":[4,5,6]},{"id":43,"text":"운동부족","systems":[4,5,6]},{"id":44,"text":"코막힘, 가래분비, 비염","systems":[1,4,7,8]},{"id":45,"text":"피부민감, 건조, 주름, 모공잡티","systems":[10]},{"id":46,"text":"아침을 자주 거른다","systems":[1,2,3,4,5,6]}],"msq":{"머리":["두통","실신할 것 같은 느낌","어지러움","불면증"],"눈":["눈 가려움","눈꺼풀이 붓고 붉어짐","다크써클","시야 흐려짐"],"귀":["귀 가려움","귀 통증, 귀 염증","귀의 진물","이명, 청력이상"],"코":["코막힘","부비동 통증","알레르기 비염","재채기","과다한 콧물"],"입/목":["만성 기침","잦은 헛기침","인후통/목소리 갈라짐","혀, 잇몸, 입술 붓기","헤르페스","혓바늘"],"피부":["여드름/뾰루지/가려움","두드러기/건조한 피부","머리 빠짐","얼굴 홍조","손발톱 부러짐","추위/더위","과도한 땀흘림"],"심장":["불규칙한 심장박동 (부정맥)","심장 두근거림","가슴통증"],"폐":["가슴 답답함 (숨참)","천식, 기관지염","가쁜 호흡","숨쉬기 어려움"],"소화기":["토할 것 같은 느낌/구토","설사","변비","복부팽만/가스참","트림","꼭꼭씹기","속쓰림","식곤증","복통"],"관절/근육":["관절통","관절염","관절 움직임 제한, 어려움","근육통","근육 피로, 힘없음"],"수면":["7시간 이하 수면","잠들기 어렵다","자주 깸","아침피로도"],"혈액":["고혈압 / 저혈압","혈당높음 / 낮음","고지혈증","수족냉증"],"체중":["폭식 / 폭음","식탐","과체중 / 비만","음식에 대한 강박","부종","저체중"],"에너지/활력":["피로","무기력감","과다활동 hyperactivity","안절부절 (가만히 있지 못함)"],"뇌":["기억력 저하","이해력 저하","집중력 저하","몸이 잘 안따라줌/머리멍함","우유부단","말더듬기","발음 불분명","스트레스","학습 장애"],"감정":["감정변폭 큼","불안, 두려움, 초조","분노, 화를 잘냄, 공격적임","우울"],"기타":["잔병치레","빈뇨 (소변 자주 마려움)","생리불순/생리통/증후군","음식/기타알러지","사타구니 가려움, 분비물"]},"msqOrder":["머리","눈","귀","코","입/목","피부","심장","폐","소화기","관절/근육","수면","혈액","체중","에너지/활력","뇌","감정","기타"],"mood":[["격분한","공황에 빠진","스트레스 받는","초조한","충격받은","놀란","긍정적인","흥겨운","아주 신나는","황홀한"],["격노한","몹시 화가 난","좌절한","신경이 날카로운","망연자실한","들뜬","쾌활한","동기부여된","영감을 받은","의기양양한"],["화가 치밀어 오른","겁먹은","화난","두려운","안절부절못하는","기운이 넘치는","활발한","흥분한","낙관적인","열광하는"],["불안한","우려하는","근심하는","짜증나는","거슬리는","만족스러운","집중하는","행복한","자랑스러운","짜릿한"],["불쾌한","골치 아픈","염려하는","마음이 불편한","언짢은","유쾌한","기쁜","희망찬","재미있는","더없이 행복한"],["역겨운","침울한","실망스러운","의욕없는","냉담한","속편한","태평한","자족하는","다정한","충만한"],["비관적인","시무룩한","낙담한","슬픈","지루한","평온한","안전한","만족스러운","감사하는","감동적인"],["소외된","비참한","쓸쓸한","기죽은","피곤한","여유로운","차분한","편안한","축복받은","안정적인"],["의기소침한","우울한","뚱한","기진맥진한","지친","한가로운","생각에 잠긴","평화로운","편한","근심걱정 없는"],["절망한","가망없는","고독한","소모된","진이빠진","나른한","흐뭇한","고요한","안락한","안온한"]],"supplements":{"면역":["파이토 푸로틴","비타민 D","아세로라 C","이뮤니티 디펜스","비타민 비 플러스","파셀레늄 이","코큐텐","밀크씨슬 이엑스"],"순환":["새몬 오메가 3","츄어블 레시틴","갈 이 비타민","비.디에이치에이 블렌드","카로틴 플러스","코큐텐","파셀레늄 이"],"소화":["이스티 비","비타민 비 플러스","밸런스 위드인 365","아세로라 C","데일리 츄어블"],"장관":["밸런스 위드인 365","화이버 비츠 플러스","파워블럭 키토산","밀크씨슬 이엑스","비타민 비 플러스","칼맥 디","새몬 오메가 3"],"뇌신경":["징코 엠","츄어블 레시틴","새몬 오메가 3","비디에치에이 블렌드","F 옥타코사놀","칼맥 디","파셀레늄 이","이뮤니티 디펜스"],"호르몬":["지엘에이 블렌드","루바블렌드","소팔메토 블렌드","이뮤니티 디펜스","비타민 비 플러스","파셀레늄 이","파이토 프로틴","칼맥 디"],"호흡":["새몬 오메가 3","이뮤니티 디펜스","카로틴 플러스","비타민 디","갈 이 비타민","아세로라 C","비타민 비 플러스"],"비뇨":["소팔메토 블렌드","아세로라 C","비타민 비 플러스","칼맥 디"],"골격":["파이토 푸로틴","칼맥 디","아세로라 C","조인트 가드(성인)","새몬 오메가 3","비타민 디","밸런스 위드인 이뮤니티(성장기)"],"피부모발":["트루 콜라겐","판토블렌드","에스에이치엔 써플리먼트","파이토 푸로틴","아세로라 C","코큐텐","밸런스 위드인 이뮤니티","비타민 비 플러스"]}};
+
+/* 판정 컷오프 — 기획서 슬라이드5 (잠정치, config로 분리) */
+const CUTOFFS={
+ "면역":[[0,1],[2,3],[4,7],[8,999]], "순환":[[0,1],[2,3],[4,7],[8,999]],
+ "소화":[[0,1],[2,3],[4,9],[10,999]], "장관":[[0,1],[2,3],[4,9],[10,999]],
+ "뇌신경":[[0,1],[2,4],[5,10],[11,999]], "호르몬":[[0,1],[2,3],[4,10],[11,999]],
+ "호흡":[[0,0],[1,1],[2,4],[5,999]], "비뇨":[[0,0],[1,1],[2,4],[5,999]],
+ "골격":[[0,1],[2,3],[4,7],[8,999]], "피부모발":[[0,1],[2,3],[4,6],[7,999]]};
+const GRADES=["양호","보통","경계","불량"];
+const GRADE_CLS=["g0","g1","g2","g3"];
+const SYS_EMOJI={"면역":"🛡️","순환":"🫀","소화":"🍚","장관":"🌾","뇌신경":"🧠","호르몬":"⚖️","호흡":"🌬️","비뇨":"💧","골격":"🦴","피부모발":"✨"};
+
+/* 습관 DB — 기본 제공(저자 콘텐츠로 교체 가능) system:슬롯:아침/낮/저녁/밤 */
+const HABITS=[
+ {id:"h1",sys:"면역",slot:"아침",em:"☀️",t:"햇볕 쬐며 10분 산책",c:"운동"},
+ {id:"h2",sys:"면역",slot:"낮",em:"💧",t:"물 8잔 나눠 마시기",c:"수분"},
+ {id:"h3",sys:"면역",slot:"밤",em:"😴",t:"7시간 수면 지키기",c:"수면위생"},
+ {id:"h4",sys:"순환",slot:"낮",em:"🚶",t:"점심 후 10분 걷기",c:"운동"},
+ {id:"h5",sys:"순환",slot:"낮",em:"🪜",t:"엘리베이터 대신 계단",c:"운동"},
+ {id:"h6",sys:"순환",slot:"저녁",em:"🛁",t:"족욕 또는 반신욕 15분",c:"순환"},
+ {id:"h7",sys:"소화",slot:"아침",em:"🫖",t:"기상 후 미지근한 물 1컵",c:"수분"},
+ {id:"h8",sys:"소화",slot:"낮",em:"🥢",t:"한 입 30번 꼭꼭 씹기",c:"식습관"},
+ {id:"h9",sys:"소화",slot:"저녁",em:"🍽️",t:"저녁 과식 줄이기(80%만)",c:"식습관"},
+ {id:"h10",sys:"장관",slot:"아침",em:"🥗",t:"아침에 채소·과일 먹기",c:"식습관"},
+ {id:"h11",sys:"장관",slot:"아침",em:"🦠",t:"유산균 챙겨 먹기",c:"영양제"},
+ {id:"h12",sys:"장관",slot:"낮",em:"🍞",t:"밀가루·설탕 줄이기",c:"식습관"},
+ {id:"h13",sys:"뇌신경",slot:"아침",em:"🧘",t:"5분 호흡 명상",c:"명상"},
+ {id:"h14",sys:"뇌신경",slot:"밤",em:"📵",t:"취침 1시간 전 휴대폰 멀리",c:"수면위생"},
+ {id:"h15",sys:"뇌신경",slot:"밤",em:"📔",t:"감사일기 3줄 쓰기",c:"감정관리"},
+ {id:"h16",sys:"호르몬",slot:"밤",em:"🕘",t:"매일 같은 시간에 잠들기",c:"수면위생"},
+ {id:"h17",sys:"호르몬",slot:"낮",em:"☕",t:"오후 2시 이후 카페인 금지",c:"식습관"},
+ {id:"h18",sys:"호르몬",slot:"저녁",em:"🥜",t:"콩·견과류 간식",c:"식습관"},
+ {id:"h19",sys:"호흡",slot:"아침",em:"🌬️",t:"창문 열고 심호흡 10회",c:"호흡"},
+ {id:"h20",sys:"호흡",slot:"낮",em:"🪟",t:"실내 환기 2회",c:"생활"},
+ {id:"h21",sys:"비뇨",slot:"낮",em:"🚰",t:"물 조금씩 자주 마시기",c:"수분"},
+ {id:"h22",sys:"비뇨",slot:"저녁",em:"🧂",t:"짠 음식·카페인 줄이기",c:"식습관"},
+ {id:"h23",sys:"골격",slot:"아침",em:"🤸",t:"스트레칭 10분",c:"운동"},
+ {id:"h24",sys:"골격",slot:"낮",em:"🪑",t:"1시간마다 자세 바꾸기",c:"생활"},
+ {id:"h25",sys:"골격",slot:"저녁",em:"🏋️",t:"가벼운 근력운동(주3회)",c:"운동"},
+ {id:"h26",sys:"피부모발",slot:"밤",em:"🧴",t:"자기 전 세안과 보습",c:"생활"},
+ {id:"h27",sys:"피부모발",slot:"낮",em:"🍳",t:"단백질 식품 챙겨 먹기",c:"식습관"},
+ {id:"h28",sys:"공통",slot:"아침",em:"💧",t:"기상 후 물 2컵",c:"수분"},
+ {id:"h29",sys:"공통",slot:"저녁",em:"🚶",t:"저녁 식사 후 산책",c:"운동"},
+ {id:"h30",sys:"공통",slot:"밤",em:"😊",t:"오늘 기분 기록하기",c:"감정관리"}];
+
+const DIET={
+ weak:{name:"소화가 약할 때 식단",desc:"소화 자가진단 '저하' 이하일 때",
+  rows:[["아침","밥(50g) + 무침반찬 위주 · 껍질 벗긴 과일(배·바나나·고구마)"],["점심","밥(150g) · 나물, 해초류 위주"],["저녁","간단한 에너지 식사 (야채·버섯·소고기) · 삶은 야채"],["공통","오메가3 2알 · 국물에 말아먹지 않기"]]},
+ ok:{name:"소화가 괜찮을 때 식단",desc:"소화 자가진단 '보통' 이상일 때",
+  rows:[["아침","단백질 파우더 또는 닭가슴살 · 야채 스무디 · 아마씨 가루"],["점심","저항성 전분밥(100g) · 단백질, 나물 위주"],["저녁","삶은 닭·소고기·돼지고기 + 쌈야채 · 샐러드+올리브오일"],["공통","오메가3 2알 · 주 2회 16시간 단식 도전"]]}};
+
+const MSQ_SCALE=["없음","가끔·약함","가끔·심함","자주·약함","자주·심함"];
+const DIGEST_ITEMS=["식사 후 심한 트림","속쓰림, 신물","음식물이 위에서 안 내려가는 느낌","배에 가스 차는 느낌, 복통","설사 또는 변비"];
+const DIGEST_GRADES=[[8,"소화능력 매우 좋음","g0"],[5,"소화능력 보통","g1"],[3,"소화능력 저하","g2"],[0,"전문가 상담 권장","g3"]];
+const DISCLAIM="본 결과는 자가 관리 참고용이며 의학적 진단이 아닙니다.";
+
+/* ================= 상태 ================= */
+const KEY="momsignal.v1";
+let S=load();
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.assessments)return v;}catch(e){}
+ return {assessments:[],drafts:{},habitsDone:{},moods:{},plan:null};}
+function save(){localStorage.setItem(KEY,JSON.stringify(S));}
+
+/* ================= 유틸 ================= */
+const $=s=>document.querySelector(s);
+function esc(t){return String(t).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));}
+function fmtD(d){const p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());}
+function today(){return fmtD(new Date());}
+function korDate(s){const[y,m,d]=s.split("-");return `${y}년 ${+m}월 ${+d}일`;}
+function addDays(s,n){const d=new Date(s+"T00:00:00");d.setDate(d.getDate()+n);return fmtD(d);}
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),1800);}
+
+const SYS_MAX={};DB.systems.forEach((s,i)=>{SYS_MAX[s]=DB.checkItems.filter(it=>it.systems.includes(i+1)).length;});
+function gradeOf(sys,score){const c=CUTOFFS[sys];for(let g=0;g<4;g++){if(score>=c[g][0]&&score<=c[g][1])return g;}return 3;}
+function scoreCheck(ans){ // ans: {itemId:0|1}
+ const per={};DB.systems.forEach(s=>per[s]=0);
+ DB.checkItems.forEach(it=>{if(ans[it.id])it.systems.forEach(si=>per[DB.systems[si-1]]++);});
+ const grades={};let ratioSum=0;
+ DB.systems.forEach(s=>{grades[s]=gradeOf(s,per[s]);ratioSum+=per[s]/SYS_MAX[s];});
+ const total=Math.round(100*(1-ratioSum/DB.systems.length));
+ return {per,grades,total};}
+function lastCheck(n=0){const cs=S.assessments.filter(a=>a.type==="check");return cs[cs.length-1-n]||null;}
+function lastDigest(){const ds=S.assessments.filter(a=>a.type==="digest");return ds[ds.length-1]||null;}
+function lastMsq(){const ms=S.assessments.filter(a=>a.type==="msq");return ms[ms.length-1]||null;}
+function streak(){let n=0,d=today();
+ const active=day=>((S.habitsDone[day]||[]).length>0)||!!S.moods[day];
+ if(!active(d))d=addDays(d,-1); // 오늘 아직 안 했어도 어제까지 이어진 스트릭 유지
+ while(active(d)){n++;d=addDays(d,-1);}return n;}
+
+/* ================= SVG 차트 ================= */
+function donut(score,size=132){const r=(size-16)/2,c=size/2,circ=2*Math.PI*r,off=circ*(1-score/100);
+ return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="전체 건강 점수 ${score}점">
+ <circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="var(--none-bg)" stroke-width="11"/>
+ <circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="var(--acc)" stroke-width="11" stroke-linecap="round"
+  stroke-dasharray="${circ}" stroke-dashoffset="${off}" transform="rotate(-90 ${c} ${c})"/>
+ <text x="${c}" y="${c-4}" text-anchor="middle" font-size="30" font-weight="800" fill="var(--ink)">${score}</text>
+ <text x="${c}" y="${c+18}" text-anchor="middle" font-size="11" fill="var(--sub)">/ 100점</text></svg>`;}
+function radar(per,size=300){const n=DB.systems.length,c=size/2,R=c-54;
+ const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return [c+r*Math.cos(a),c+r*Math.sin(a)];};
+ let grid="";[.25,.5,.75,1].forEach(f=>{grid+="<polygon points='"+Array.from({length:n},(_,i)=>pt(i,R*f).map(v=>v.toFixed(1)).join(",")).join(" ")+"' fill='none' stroke='var(--line)' stroke-width='1'/>";});
+ let axes="",labels="";DB.systems.forEach((s,i)=>{const [x,y]=pt(i,R);axes+=`<line x1="${c}" y1="${c}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line)" stroke-width="1"/>`;
+  const [lx,ly]=pt(i,R+22);labels+=`<text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--sub)">${s}</text>`;});
+ const poly=DB.systems.map((s,i)=>pt(i,R*Math.min(1,per[s]/SYS_MAX[s]))).map(p=>p.map(v=>v.toFixed(1)).join(",")).join(" ");
+ const dots=DB.systems.map((s,i)=>{const[x,y]=pt(i,R*Math.min(1,per[s]/SYS_MAX[s]));return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="var(--acc)" stroke="var(--card)" stroke-width="2"/>`;}).join("");
+ return `<svg width="100%" viewBox="0 0 ${size} ${size}" role="img" aria-label="10대 신체시스템 레이더 차트">${grid}${axes}
+ <polygon points="${poly}" fill="var(--acc)" fill-opacity=".18" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round"/>${dots}${labels}</svg>`;}
+function lineChart(vals,labels,w=340,h=150,yMax=100){if(vals.length===0)return "";
+ const padL=30,padR=12,padT=12,padB=24,iw=w-padL-padR,ih=h-padT-padB;
+ const x=i=>vals.length===1?padL+iw/2:padL+i*iw/(vals.length-1);
+ const y=v=>padT+ih*(1-v/yMax);
+ let grid="";[0,.5,1].forEach(f=>{const yy=padT+ih*f;grid+=`<line x1="${padL}" y1="${yy}" x2="${w-padR}" y2="${yy}" stroke="var(--line)" stroke-width="1"/>
+ <text x="${padL-6}" y="${yy+4}" text-anchor="end" font-size="10" fill="var(--faint)">${Math.round(yMax*(1-f))}</text>`;});
+ const pts=vals.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+ const dots=vals.map((v,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="${i===vals.length-1?5:3.5}" fill="var(--acc)" stroke="var(--card)" stroke-width="2"/>`).join("");
+ const lastLab=`<text x="${x(vals.length-1).toFixed(1)}" y="${(y(vals[vals.length-1])-9).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="var(--acc)">${vals[vals.length-1]}</text>`;
+ const xlabs=labels.map((l,i)=>(labels.length<=6||i===0||i===labels.length-1||i%Math.ceil(labels.length/4)===0)?`<text x="${x(i).toFixed(1)}" y="${h-6}" text-anchor="middle" font-size="9.5" fill="var(--faint)">${l}</text>`:"").join("");
+ const area=vals.length>1?`<polygon points="${x(0).toFixed(1)},${padT+ih} ${pts} ${x(vals.length-1).toFixed(1)},${padT+ih}" fill="var(--acc)" fill-opacity=".1"/>`:"";
+ return `<svg width="100%" viewBox="0 0 ${w} ${h}">${grid}${area}<polyline points="${pts}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round"/>${dots}${lastLab}${xlabs}</svg>`;}
+
+/* ================= 라우팅 ================= */
+let VIEW="home",VIEW_ARG=null;
+function go(v,arg){VIEW=v;VIEW_ARG=arg;render();window.scrollTo(0,0);}
+const NAVS=[["home","🏠","홈"],["checkHub","🩺","체크"],["do","🌱","실천"],["log","📈","기록"],["set","⚙️","설정"]];
+function renderNav(){$("#nav").innerHTML=NAVS.map(([v,ic,l])=>
+ `<button class="${(VIEW===v||(v==="checkHub"&&["check","msq","digest","result"].includes(VIEW)))?"on":""}" onclick="go('${v}')"><span class="ic">${ic}</span>${l}</button>`).join("");}
+
+function render(){renderNav();const el=$("#app");
+ const views={home,checkHub,check,msq,digest,result,do:doView,log,set,mood};
+ el.innerHTML=`<div class="view">${(views[VIEW]||home)()}</div>`;}
+
+/* ================= 홈 ================= */
+function trendArrow(sys){const a=lastCheck(0),b=lastCheck(1);if(!a||!b)return "";
+ const d=a.result.per[sys]-b.result.per[sys];
+ if(d>0)return ` <span style="color:var(--bad);font-size:.74rem">▲${d} 주의</span>`;
+ if(d<0)return ` <span style="color:var(--good);font-size:.74rem">▼${-d} 개선</span>`;
+ return ` <span style="color:var(--faint);font-size:.74rem">—</span>`;}
+function board(){const a=lastCheck();
+ return `<div class="board">`+DB.systems.map(s=>{
+  if(!a)return `<div class="sysCell stripe gx"><span class="nm">${SYS_EMOJI[s]} ${s}</span><span class="sc">미체크</span></div>`;
+  const g=a.result.grades[s];
+  return `<div class="sysCell stripe ${GRADE_CLS[g]}"><div class="spread"><span class="nm">${SYS_EMOJI[s]} ${s}</span><span class="pill ${GRADE_CLS[g]}">${GRADES[g]}</span></div>
+  <span class="sc">${a.result.per[s]}/${SYS_MAX[s]}점${trendArrow(s)}</span></div>`;}).join("")+`</div>`;}
+function home(){const a=lastCheck();const st=streak();const t=today();
+ const doneToday=(S.habitsDone[t]||[]).length;const planCnt=S.plan?S.plan.habits.length:0;
+ const moodToday=S.moods[t];
+ let hero;
+ if(!a){hero=`<div class="card tint" style="text-align:center;padding:28px 18px">
+   <div style="font-size:2.4rem">🌿</div><h2 class="h-title" style="margin:6px 0 4px">나의 건강 주도권 회복</h2>
+   <p class="sub" style="margin-bottom:16px">46개 문항으로 10대 신체시스템 상태를<br>약 5분 만에 확인해 보세요.</p>
+   <button class="btn" onclick="startCheck()">첫 건강 체크 시작하기</button></div>`;}
+ else{const prev=lastCheck(1);const delta=prev?a.result.total-prev.result.total:null;
+  const dday=(()=>{const nx=addDays(a.date,28);const diff=Math.round((new Date(nx)-new Date(today()))/86400000);
+   return diff<=0?`<span class="pill g2">재진단 시기예요!</span>`:`<span class="pill gx">다음 체크 D-${diff}</span>`;})();
+  hero=`<div class="card"><div class="spread" style="margin-bottom:6px"><div>
+    <div class="eyebrow">전체 건강 점수</div>
+    <div class="small">${korDate(a.date)} 체크${delta!==null?` · 지난번 대비 <b style="color:${delta>=0?"var(--good)":"var(--bad)"}">${delta>=0?"+":""}${delta}점</b>`:""}</div>
+   </div>${dday}</div>
+   <div class="row" style="justify-content:center">${donut(a.result.total)}</div></div>`;}
+ return `
+ <header class="spread"><div><div class="eyebrow">몸신호</div><h1 class="h-title">안녕하세요 👋</h1>
+  <div class="sub">${korDate(t)}</div></div>
+  <div style="text-align:right"><div style="font-size:1.3rem">🔥 ${st}일</div><div class="small">연속 기록</div></div></header>
+ ${hero}
+ <section class="card"><div class="spread" style="margin-bottom:10px"><h2 style="font-size:1rem">내 몸 신호등</h2>
+  ${a?`<span class="small">${korDate(a.date)}</span>`:""}</div>${board()}
+  ${a?`<div style="margin-top:12px">${radar(a.result.per)}</div>`:""}</section>
+ <section class="card"><div class="spread"><div><h2 style="font-size:1rem">오늘의 실천</h2>
+   <div class="sub">${planCnt?`${doneToday}/${planCnt}개 완료`:"습관 플랜을 만들어 보세요"}</div></div>
+  <button class="btn slim soft" onclick="go('do')">${planCnt?"체크하기":"플랜 만들기"}</button></div>
+  ${planCnt?`<div class="pbar" style="margin-top:10px"><i style="width:${Math.round(100*doneToday/planCnt)}%"></i></div>`:""}</section>
+ <section class="card"><div class="spread"><div><h2 style="font-size:1rem">오늘 기분</h2>
+   <div class="sub">${moodToday?`${moodToday.word} 이라고 기록했어요`:"1분이면 충분해요"}</div></div>
+  <button class="btn slim ${moodToday?"ghost":""}" onclick="go('mood')">${moodToday?"다시 기록":"기록하기"}</button></div></section>
+ <p class="notice">${DISCLAIM}</p>`;}
+
+/* ================= 체크 허브 ================= */
+function cardCheckType(title,desc,mins,type,lastA,draft){
+ const last=lastA?`마지막 체크 ${korDate(lastA.date)}`:"아직 기록이 없어요";
+ return `<div class="card"><div class="spread"><div><h2 style="font-size:1.02rem">${title}</h2>
+  <div class="sub">${desc}</div><div class="small" style="margin-top:2px">⏱ 약 ${mins} · ${last}</div></div></div>
+  <div class="row" style="margin-top:12px">
+  <button class="btn ${draft?"ghost":""}" style="flex:1" onclick="start${type}()">${draft?"처음부터":"시작하기"}</button>
+  ${draft?`<button class="btn" style="flex:1.4" onclick="go('${type.toLowerCase()}')">이어서 하기</button>`:""}</div></div>`;}
+function checkHub(){
+ return `<h1 class="h-title">건강 체크</h1>
+ <p class="sub">한 번에 다 하지 않아도 괜찮아요. 중간 저장되니 편할 때 이어서 하세요.</p>
+ ${cardCheckType("🩺 건강 체크리스트","10대 신체시스템 · 46문항","5분","Check",lastCheck(),S.drafts.check)}
+ ${cardCheckType("📊 MSQ 정밀 증상 체크","17개 부위 · 87개 증상 · 0~4점","10~15분","Msq",lastMsq(),S.drafts.msq)}
+ ${cardCheckType("🍚 소화 자가진단","5문항 · 오늘 식단 결정에 활용","1분","Digest",lastDigest(),S.drafts.digest)}
+ <p class="notice">${DISCLAIM}</p>`;}
+
+/* ---- 건강 체크리스트 (한 문항씩) ---- */
+function startCheck(){S.drafts.check={ans:{},idx:0};save();go("check");}
+window.startCheck=startCheck;
+window.startMsq=()=>{S.drafts.msq={ans:{},region:0};save();go("msq");};
+window.startDigest=()=>{S.drafts.digest={ans:{}};save();go("digest");};
+function check(){const d=S.drafts.check;if(!d)return checkHub();
+ const i=d.idx,it=DB.checkItems[i],n=DB.checkItems.length;
+ if(i>=n){return finishCheck();}
+ return `<div class="backRow"><button onclick="checkBack()" aria-label="이전">←</button>
+  <div style="flex:1"><div class="pbar"><i style="width:${Math.round(100*i/n)}%"></i></div></div>
+  <span class="small">${i+1}/${n}</span></div>
+ <div class="card qCard"><div class="eyebrow">건강 체크리스트</div>
+  <p class="qText">${esc(it.text)}</p>
+  <p class="small">최근 한 달 기준으로 답해 주세요</p></div>
+ <div class="ynRow">
+  <button class="ynBtn yes" onclick="answerCheck(1)">예, 그래요</button>
+  <button class="ynBtn" onclick="answerCheck(0)">아니요</button></div>
+ <button class="btn slim soft" style="align-self:center" onclick="go('checkHub')">저장하고 나가기</button>`;}
+window.checkBack=()=>{const d=S.drafts.check;if(d.idx>0){d.idx--;save();render();}else go("checkHub");};
+window.answerCheck=v=>{const d=S.drafts.check;const it=DB.checkItems[d.idx];d.ans[it.id]=v;d.idx++;save();
+ const n=DB.checkItems.length,i=d.idx;
+ if(i===Math.ceil(n/4))toast("좋아요, 벌써 4분의 1! 💪");
+ else if(i===Math.ceil(n/2))toast("절반 왔어요! 🎉");
+ else if(i===Math.ceil(3*n/4))toast("거의 다 왔어요 🌿");
+ render();};
+function finishCheck(){const d=S.drafts.check;const result=scoreCheck(d.ans);
+ const a={id:Date.now(),type:"check",date:today(),answers:d.ans,result};
+ S.assessments.push(a);delete S.drafts.check;
+ makePlan(a);save();
+ setTimeout(()=>go("result",a.id),0);
+ return `<div class="card" style="text-align:center;padding:40px">결과를 계산하고 있어요…</div>`;}
+
+/* ---- MSQ ---- */
+function msq(){const d=S.drafts.msq;if(!d)return checkHub();
+ const regions=DB.msqOrder;const ri=d.region;
+ if(ri>=regions.length)return finishMsq();
+ const reg=regions[ri];const items=DB.msq[reg];
+ const answered=items.filter((_,k)=>d.ans[reg+"|"+k]!==undefined).length;
+ return `<div class="backRow"><button onclick="msqBack()" aria-label="이전">←</button>
+  <div style="flex:1"><div class="pbar"><i style="width:${Math.round(100*ri/regions.length)}%"></i></div></div>
+  <span class="small">${ri+1}/${regions.length} 부위</span></div>
+ <div class="card"><div class="eyebrow">MSQ 정밀 체크</div>
+  <h2 class="h-title" style="margin:2px 0 4px">${esc(reg)}</h2>
+  <p class="small">0 없음 · 1 가끔(약함) · 2 가끔(심함) · 3 자주(약함) · 4 자주(심함)</p></div>
+ ${items.map((t,k)=>{const key=reg+"|"+k,v=d.ans[key];
+  return `<div class="card" style="padding:12px 14px"><p style="font-weight:700;font-size:.95rem;margin-bottom:8px">${esc(t)}</p>
+  <div class="seg">${[0,1,2,3,4].map(s=>`<button class="${v===s?"on":""}" aria-label="${MSQ_SCALE[s]}" onclick="msqAns('${esc(reg)}',${k},${s})">${s}</button>`).join("")}</div></div>`;}).join("")}
+ <button class="btn" onclick="msqNext()">${answered<items.length?`나머지는 0(없음)으로 두고 다음`:"다음 부위 →"}</button>
+ <button class="btn slim soft" style="align-self:center" onclick="go('checkHub')">저장하고 나가기</button>`;}
+window.msqAns=(reg,k,v)=>{S.drafts.msq.ans[reg+"|"+k]=v;save();render();};
+window.msqBack=()=>{const d=S.drafts.msq;if(d.region>0){d.region--;save();render();}else go("checkHub");};
+window.msqNext=()=>{const d=S.drafts.msq;const reg=DB.msqOrder[d.region];
+ DB.msq[reg].forEach((_,k)=>{if(d.ans[reg+"|"+k]===undefined)d.ans[reg+"|"+k]=0;});
+ d.region++;save();render();};
+function finishMsq(){const d=S.drafts.msq;const sub={};let total=0;
+ DB.msqOrder.forEach(reg=>{let s=0;DB.msq[reg].forEach((_,k)=>{s+=d.ans[reg+"|"+k]||0;});sub[reg]=s;total+=s;});
+ const a={id:Date.now(),type:"msq",date:today(),answers:d.ans,result:{sub,total}};
+ S.assessments.push(a);delete S.drafts.msq;save();
+ setTimeout(()=>go("result",a.id),0);
+ return `<div class="card" style="text-align:center;padding:40px">결과를 계산하고 있어요…</div>`;}
+
+/* ---- 소화 ---- */
+function digest(){const d=S.drafts.digest;if(!d)return checkHub();
+ const done=DIGEST_ITEMS.every((_,i)=>d.ans[i]!==undefined);
+ return `<div class="backRow"><button onclick="go('checkHub')" aria-label="이전">←</button><span class="small">소화 자가진단</span></div>
+ <div class="card"><div class="eyebrow">소화 자가진단</div>
+ <p class="sub" style="margin-top:2px">증상이 얼마나 자주 있는지 골라 주세요.</p></div>
+ ${DIGEST_ITEMS.map((t,i)=>{const v=d.ans[i];
+ return `<div class="card" style="padding:12px 14px"><p style="font-weight:700;font-size:.95rem;margin-bottom:8px">${esc(t)}</p>
+  <div class="opt3">${["자주 있음","가끔 있음","없음"].map((lab,s)=>`<button class="${v===s?"on":""}" onclick="digAns(${i},${s})">${lab}</button>`).join("")}</div></div>`;}).join("")}
+ <button class="btn" ${done?"":"disabled style='opacity:.45'"} onclick="digDone()">결과 보기</button>`;}
+window.digAns=(i,v)=>{S.drafts.digest.ans[i]=v;save();render();};
+window.digDone=()=>{const d=S.drafts.digest;let total=0;DIGEST_ITEMS.forEach((_,i)=>total+=d.ans[i]||0);
+ const g=DIGEST_GRADES.find(x=>total>=x[0]);
+ const a={id:Date.now(),type:"digest",date:today(),answers:d.ans,result:{total,label:g[1],cls:g[2]}};
+ S.assessments.push(a);delete S.drafts.digest;save();go("result",a.id);};
+
+/* ================= 결과 ================= */
+function result(){const a=S.assessments.find(x=>x.id===VIEW_ARG)||S.assessments[S.assessments.length-1];
+ if(!a)return checkHub();
+ if(a.type==="check"){const r=a.result;
+  const weak=DB.systems.map(s=>({s,g:r.grades[s],sc:r.per[s],ratio:r.per[s]/SYS_MAX[s]}))
+   .filter(x=>x.g>=2).sort((x,y)=>y.g-x.g||y.ratio-x.ratio).slice(0,3);
+  const prev=S.assessments.filter(x=>x.type==="check"&&x.id<a.id).pop();
+  return `<div class="backRow"><button onclick="go('home')" aria-label="홈">←</button><span class="small">${korDate(a.date)} 건강 체크 결과</span></div>
+  <div class="card" style="text-align:center"><div class="eyebrow">전체 건강 점수</div>
+   <div class="row" style="justify-content:center">${donut(r.total)}</div>
+   ${prev?`<p class="sub">지난 체크(${korDate(prev.date)}) 대비 <b style="color:${r.total-prev.result.total>=0?"var(--good)":"var(--bad)"}">${r.total-prev.result.total>=0?"+":""}${r.total-prev.result.total}점</b></p>`:`<p class="sub">첫 체크 완료! 4주 뒤 다시 체크하면 변화가 보여요.</p>`}</div>
+  <div class="card">${radar(r.per)}</div>
+  ${weak.length?`<div class="card"><h2 style="font-size:1rem;margin-bottom:8px">우선 돌봐야 할 시스템</h2>
+   ${weak.map((w,i)=>`<div class="spread" style="padding:8px 0;border-bottom:1px solid var(--line)">
+    <span style="font-weight:700">${i+1}. ${SYS_EMOJI[w.s]} ${w.s}</span>
+    <span><span class="pill ${GRADE_CLS[w.g]}">${GRADES[w.g]}</span> <span class="small">${w.sc}/${SYS_MAX[w.s]}점</span></span></div>`).join("")}
+   </div>`:`<div class="card tint" style="text-align:center">🎉 모든 시스템이 '보통' 이상이에요. 지금 습관을 잘 유지해 보세요!</div>`}
+  <div class="card"><h2 style="font-size:1rem;margin-bottom:6px">시스템별 상세</h2><div class="scrollx"><table>
+   <tr><th>시스템</th><th>점수</th><th>판정</th></tr>
+   ${DB.systems.map(s=>`<tr><td>${SYS_EMOJI[s]} ${s}</td><td>${r.per[s]}/${SYS_MAX[s]}</td><td><span class="pill ${GRADE_CLS[r.grades[s]]}">${GRADES[r.grades[s]]}</span></td></tr>`).join("")}
+  </table></div></div>
+  <button class="btn" onclick="makePlanFromLast();go('do')">🌱 맞춤 습관 플랜 보러 가기</button>
+  <p class="notice">${DISCLAIM}</p>`;}
+ if(a.type==="msq"){const r=a.result;const prev=S.assessments.filter(x=>x.type==="msq"&&x.id<a.id).pop();
+  const sorted=DB.msqOrder.map(reg=>({reg,s:r.sub[reg]})).sort((x,y)=>y.s-x.s);
+  return `<div class="backRow"><button onclick="go('home')" aria-label="홈">←</button><span class="small">${korDate(a.date)} MSQ 결과</span></div>
+  <div class="card" style="text-align:center"><div class="eyebrow">MSQ 전체 점수 (낮을수록 좋아요)</div>
+   <div class="bigNum" style="margin:8px 0">${r.total}</div>
+   ${prev?`<p class="sub">지난번 ${prev.result.total}점 → <b style="color:${r.total<=prev.result.total?"var(--good)":"var(--bad)"}">${r.total<=prev.result.total?(prev.result.total-r.total)+"점 개선":(r.total-prev.result.total)+"점 증가"}</b></p>`:`<p class="sub">첫 기록이에요. 다음 체크 때 비교해 드릴게요.</p>`}</div>
+  <div class="card"><h2 style="font-size:1rem;margin-bottom:6px">부위별 점수 (높은 순)</h2>
+  ${sorted.map(x=>{const max=DB.msq[x.reg].length*4;const pct=Math.round(100*x.s/max);
+   return `<div style="padding:6px 0"><div class="spread"><span style="font-weight:700;font-size:.9rem">${x.reg}</span><span class="small">${x.s}/${max}</span></div>
+   <div class="pbar" style="margin-top:3px"><i style="width:${pct}%;background:${pct>=50?"var(--bad)":pct>=25?"var(--warn)":"var(--acc)"}"></i></div></div>`;}).join("")}</div>
+  <p class="notice">${DISCLAIM}</p>`;}
+ // digest
+ const r=a.result;const plan=r.total>=5?DIET.ok:DIET.weak;
+ return `<div class="backRow"><button onclick="go('home')" aria-label="홈">←</button><span class="small">${korDate(a.date)} 소화 자가진단</span></div>
+ <div class="card" style="text-align:center"><div class="eyebrow">소화 점수</div>
+  <div class="bigNum" style="margin:8px 0">${r.total}<span style="font-size:1.1rem;color:var(--sub)">/10</span></div>
+  <span class="pill ${r.cls}" style="font-size:.95rem">${r.label}</span></div>
+ <div class="card"><h2 style="font-size:1rem;margin-bottom:4px">🍽 오늘의 식단 가이드 — ${plan.name}</h2>
+  <p class="small" style="margin-bottom:8px">${plan.desc}</p>
+  <div class="scrollx"><table>${plan.rows.map(rw=>`<tr><th style="white-space:nowrap">${rw[0]}</th><td>${rw[1]}</td></tr>`).join("")}</table></div></div>
+ <p class="notice">${DISCLAIM}</p>`;}
+
+/* ================= 습관 플랜 ================= */
+function makePlan(a){const r=a.result;
+ const weak=DB.systems.map(s=>({s,g:r.grades[s],ratio:r.per[s]/SYS_MAX[s]}))
+  .sort((x,y)=>y.g-x.g||y.ratio-x.ratio).filter(x=>x.g>=2).slice(0,4).map(x=>x.s);
+ const target=weak.length?weak:DB.systems.map(s=>({s,ratio:r.per[s]/SYS_MAX[s]})).sort((x,y)=>y.ratio-x.ratio).slice(0,3).map(x=>x.s);
+ let picked=[];
+ target.forEach(s=>{HABITS.filter(h=>h.sys===s).slice(0,2).forEach(h=>picked.push(h.id));});
+ HABITS.filter(h=>h.sys==="공통").forEach(h=>{if(picked.length<8)picked.push(h.id);});
+ picked=[...new Set(picked)].slice(0,8);
+ S.plan={systems:target,habits:picked,createdFrom:a.id,date:today()};}
+window.makePlanFromLast=()=>{const a=lastCheck();if(a){makePlan(a);save();}};
+function doView(){const t=today();const done=S.habitsDone[t]||[];
+ if(!S.plan){const a=lastCheck();
+  return `<h1 class="h-title">실천하기</h1>
+  ${a?`<div class="card tint" style="text-align:center;padding:24px"><p style="margin-bottom:12px">체크 결과를 바탕으로<br><b>맞춤 습관 플랜</b>을 만들어 드릴게요.</p>
+   <button class="btn" onclick="makePlanFromLast();render()">플랜 만들기</button></div>`
+  :`<div class="card tint" style="text-align:center;padding:24px"><p style="margin-bottom:12px">먼저 건강 체크를 하면<br>나에게 맞는 습관을 골라 드려요.</p>
+   <button class="btn" onclick="startCheck()">건강 체크 시작 (5분)</button></div>`}`;}
+ const habits=S.plan.habits.map(id=>HABITS.find(h=>h.id===id)).filter(Boolean);
+ const slots=["아침","낮","저녁","밤"];
+ const pct=habits.length?Math.round(100*done.filter(id=>S.plan.habits.includes(id)).length/habits.length):0;
+ const dg=lastDigest();const diet=dg?(dg.result.total>=5?DIET.ok:DIET.weak):null;
+ const weakSys=S.plan.systems;
+ return `<h1 class="h-title">오늘의 실천</h1>
+ <p class="sub">돌봄 대상: ${weakSys.map(s=>SYS_EMOJI[s]+" "+s).join(" · ")}</p>
+ <div class="card"><div class="spread"><h2 style="font-size:1rem">오늘 달성률</h2><b style="color:var(--acc)">${pct}%</b></div>
+  <div class="pbar" style="margin-top:8px"><i style="width:${pct}%"></i></div>
+  ${pct===100?`<p class="sub" style="margin-top:8px;text-align:center">완벽해요! 오늘의 나에게 박수 👏</p>`:""}</div>
+ <div class="card">
+ ${slots.map(sl=>{const hs=habits.filter(h=>h.slot===sl);if(!hs.length)return "";
+  return `<div class="slotHead">${{"아침":"🌅 아침","낮":"🌞 낮","저녁":"🌆 저녁","밤":"🌙 밤"}[sl]}</div>`+
+   hs.map(h=>`<div class="habit ${done.includes(h.id)?"done":""}" onclick="toggleHabit('${h.id}')" role="button" tabindex="0">
+    <span class="em">${h.em}</span><span class="tx"><span class="tt">${h.t}</span><br><span class="ct">${h.c===h.sys?h.c:h.c+" · "+h.sys}</span></span>
+    <span class="chk">✓</span></div>`).join("");}).join("")}
+ </div>
+ <button class="btn ghost slim" style="align-self:center" onclick="makePlanFromLast();render();toastPlan()">최근 체크 결과로 플랜 새로 만들기</button>
+ ${diet?`<div class="card"><h2 style="font-size:1rem;margin-bottom:4px">🍽 식단 가이드 — ${diet.name}</h2>
+  <p class="small" style="margin-bottom:8px">${korDate(dg.date)} 소화 자가진단 기준</p>
+  <div class="scrollx"><table>${diet.rows.map(rw=>`<tr><th style="white-space:nowrap">${rw[0]}</th><td>${rw[1]}</td></tr>`).join("")}</table></div></div>`
+ :`<div class="card tint"><div class="spread"><div><h2 style="font-size:1rem">🍽 식단 가이드</h2><div class="sub">소화 자가진단(1분) 후 열려요</div></div>
+  <button class="btn slim" onclick="startDigest()">진단하기</button></div></div>`}
+ <div class="card"><h2 style="font-size:1rem;margin-bottom:4px">💊 영양 참고 가이드</h2>
+  <p class="small" style="margin-bottom:6px">취약 시스템 기준 · 참고용이며 복용 전 전문가와 상담하세요.</p>
+  ${weakSys.map(s=>`<details><summary>${SYS_EMOJI[s]} ${s} 시스템</summary>
+   <div class="suppBox" style="margin:6px 0 10px">${(DB.supplements[s]||[]).map(p=>`<div style="padding:3px 0;font-size:.88rem">· ${p}</div>`).join("")}</div></details>`).join("")}</div>
+ <p class="notice">${DISCLAIM}</p>`;}
+window.toastPlan=()=>toast("최신 결과로 플랜을 다시 만들었어요 🌱");
+window.toggleHabit=id=>{const t=today();const arr=S.habitsDone[t]||(S.habitsDone[t]=[]);
+ const i=arr.indexOf(id);
+ if(i>=0)arr.splice(i,1);else{arr.push(id);
+  const habits=S.plan?S.plan.habits:[];
+  if(habits.length&&habits.every(h=>arr.includes(h)))toast("오늘 습관 올클리어! 🎉");}
+ save();render();};
+
+/* ================= 기분 기록 ================= */
+let moodQ=null;
+function mood(){const t=today();
+ if(moodQ===null){return `<div class="backRow"><button onclick="go('home')" aria-label="홈">←</button><span class="small">오늘 기분 기록</span></div>
+ <div class="card"><h2 class="h-title" style="margin-bottom:4px">지금 기분은 어느 쪽인가요?</h2>
+ <p class="sub" style="margin-bottom:12px">에너지와 기분 좋음을 기준으로 골라 주세요.</p>
+ <div class="moodQ">
+  <button class="qd0" onclick="pickQ(0)">😤 격앙<span style="font-size:.72rem;font-weight:600">에너지 높음 · 불쾌</span></button>
+  <button class="qd1" onclick="pickQ(1)">🤩 신남<span style="font-size:.72rem;font-weight:600">에너지 높음 · 유쾌</span></button>
+  <button class="qd2" onclick="pickQ(2)">😔 처짐<span style="font-size:.72rem;font-weight:600">에너지 낮음 · 불쾌</span></button>
+  <button class="qd3" onclick="pickQ(3)">😌 평온<span style="font-size:.72rem;font-weight:600">에너지 낮음 · 유쾌</span></button>
+ </div></div>`;}
+ // 사분면 → 5x5 단어
+ const rows=moodQ<2?DB.mood.slice(0,5):DB.mood.slice(5,10);
+ const words=[];rows.forEach(r=>{const part=(moodQ===0||moodQ===2)?r.slice(0,5):r.slice(5,10);part.forEach(w=>{if(w)words.push(w);});});
+ const cur=S.moods[t];
+ return `<div class="backRow"><button onclick="moodQ=null;render()" aria-label="이전">←</button><span class="small">가장 가까운 단어를 골라 주세요</span></div>
+ <div class="card"><div class="wordGrid">
+ ${words.map(w=>`<button class="${cur&&cur.word===w?"on":""}" onclick="pickWord('${esc(w)}')">${esc(w)}</button>`).join("")}
+ </div></div>`;}
+window.pickQ=q=>{moodQ=q;render();};
+window.pickWord=w=>{S.moods[today()]={q:moodQ,word:w};save();moodQ=null;toast("오늘 기분을 기록했어요 ✍️");go("home");};
+
+/* ================= 기록 ================= */
+let logSys=null;
+function log(){const checks=S.assessments.filter(a=>a.type==="check");
+ const msqs=S.assessments.filter(a=>a.type==="msq");
+ const shortD=s=>s.slice(5).replace("-","/");
+ let sysSel=logSys||DB.systems[0];
+ const moodDays=Object.keys(S.moods).length;
+ // 무드 캘린더 (이번 달)
+ const now=new Date();const y=now.getFullYear(),m=now.getMonth();
+ const first=new Date(y,m,1).getDay();const days=new Date(y,m+1,0).getDate();
+ const QCOL=["#C25450","#D7A13B","#5B7FBF","#3D9970"];
+ let cal="";for(let i=0;i<first;i++)cal+=`<div></div>`;
+ for(let d=1;d<=days;d++){const ds=fmtD(new Date(y,m,d));const mo=S.moods[ds];
+  cal+=`<div class="dayDot" title="${mo?esc(mo.word):""}" style="${mo?`background:${QCOL[mo.q]};color:#fff;font-weight:700`:""}">${d}</div>`;}
+ return `<h1 class="h-title">나의 기록</h1>
+ ${checks.length?`<div class="card"><h2 style="font-size:1rem;margin-bottom:2px">전체 건강 점수 변화</h2>
+  <p class="small" style="margin-bottom:6px">체크 ${checks.length}회 · 높을수록 좋아요</p>
+  ${lineChart(checks.map(c=>c.result.total),checks.map(c=>shortD(c.date)))}</div>
+ <div class="card"><h2 style="font-size:1rem;margin-bottom:8px">시스템별 변화</h2>
+  <div class="chipRow" style="margin-bottom:8px">${DB.systems.map(s=>`<button class="chip ${s===sysSel?"on":""}" onclick="logSys='${s}';render()">${s}</button>`).join("")}</div>
+  ${lineChart(checks.map(c=>c.result.per[sysSel]),checks.map(c=>shortD(c.date)),340,140,SYS_MAX[sysSel])}
+  <p class="small" style="text-align:center">${sysSel} 점수 (만점 ${SYS_MAX[sysSel]}점 · 낮을수록 좋아요)</p></div>`
+ :`<div class="card tint" style="text-align:center;padding:24px"><p style="margin-bottom:12px">아직 체크 기록이 없어요.<br>첫 체크를 하면 변화 그래프가 생겨요.</p>
+  <button class="btn" onclick="startCheck()">건강 체크 시작</button></div>`}
+ ${msqs.length?`<div class="card"><h2 style="font-size:1rem;margin-bottom:2px">MSQ 증상 점수 변화</h2>
+  <p class="small" style="margin-bottom:6px">낮을수록 좋아요</p>
+  ${lineChart(msqs.map(c=>c.result.total),msqs.map(c=>shortD(c.date)),340,140,Math.max(40,...msqs.map(c=>c.result.total)))}</div>`:""}
+ <div class="card"><h2 style="font-size:1rem;margin-bottom:6px">${y}년 ${m+1}월 기분 달력 <span class="small">(${moodDays}일 기록)</span></h2>
+  <div class="calGrid" style="margin-bottom:4px">${["일","월","화","수","목","금","토"].map(d=>`<div class="small" style="text-align:center">${d}</div>`).join("")}</div>
+  <div class="calGrid">${cal}</div>
+  <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:8px">
+   ${["😤 격앙","🤩 신남","😔 처짐","😌 평온"].map((l,i)=>`<span class="small"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${QCOL[i]};margin-right:3px"></span>${l}</span>`).join("")}</div></div>
+ <div class="card"><h2 style="font-size:1rem;margin-bottom:6px">전체 체크 이력</h2>
+  ${S.assessments.length?S.assessments.slice().reverse().map(a=>{
+   const label=a.type==="check"?`🩺 건강 체크 · ${a.result.total}점`:a.type==="msq"?`📊 MSQ · ${a.result.total}점`:`🍚 소화 · ${a.result.total}/10`;
+   return `<div class="spread" style="padding:9px 0;border-bottom:1px solid var(--line)">
+    <span style="font-weight:600;font-size:.92rem">${label}</span>
+    <span class="row"><span class="small">${korDate(a.date)}</span><button class="btn slim soft" onclick="go('result',${a.id})">보기</button></span></div>`;}).join("")
+  :`<p class="sub">아직 기록이 없어요.</p>`}</div>`;}
+
+/* ================= 설정 ================= */
+function set(){const cnt=S.assessments.length;
+ return `<h1 class="h-title">설정</h1>
+ <div class="card"><h2 style="font-size:1rem;margin-bottom:8px">내 데이터</h2>
+  <p class="sub" style="margin-bottom:10px">모든 기록(체크 ${cnt}회)은 이 기기 안에만 저장돼요. 서버로 전송하지 않아요.</p>
+  <div class="grid2">
+   <button class="btn soft slim" onclick="exportData()">📤 백업 파일 저장</button>
+   <button class="btn soft slim" onclick="document.getElementById('imp').click()">📥 백업 불러오기</button>
+  </div>
+  <input type="file" id="imp" accept=".json" style="display:none" onchange="importData(event)">
+  <button class="btn slim" style="margin-top:8px;background:var(--bad-bg);color:var(--bad)" onclick="resetData()">전체 데이터 삭제</button></div>
+ <div class="card"><h2 style="font-size:1rem;margin-bottom:6px">이 앱은</h2>
+  <p class="sub">건강 체크리스트(10대 신체시스템 46문항), MSQ 증상 추적(17부위 87증상), 소화 자가진단을 4주 주기로 반복해
+  내 몸의 변화 추세를 스스로 읽도록 돕는 자가 관리 도구예요. 책 「나의 건강 주도권 회복」 부록 건강분석표를 기반으로 만들었어요.</p>
+  <div class="divider" style="margin:10px 0"></div>
+  <p class="small">${DISCLAIM}<br>영양 정보는 참고용이며 의료적 처방이 아닙니다. 콘텐츠 v1.0 · 앱 v0.1 (MVP)</p></div>
+ <div class="card"><h2 style="font-size:1rem;margin-bottom:6px">사용 팁</h2>
+  <p class="sub">· 4주에 한 번 건강 체크를 반복하면 홈의 신호등에 변화 화살표가 떠요.<br>
+  · 습관 체크나 기분 기록만 해도 🔥 연속 기록이 이어져요.<br>
+  · 휴대폰 브라우저 메뉴에서 "홈 화면에 추가"를 하면 앱처럼 쓸 수 있어요.</p></div>`;}
+window.exportData=()=>{const blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="momsignal-backup-"+today()+".json";a.click();toast("백업 파일을 저장했어요");};
+window.importData=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{const v=JSON.parse(r.result);if(!v.assessments)throw 0;S=v;save();toast("백업을 불러왔어요");go("home");}catch(_){toast("파일 형식이 올바르지 않아요");}};
+ r.readAsText(f);};
+window.resetData=()=>{if(confirm("모든 기록이 삭제됩니다. 정말 삭제할까요?\n(백업 파일을 먼저 저장하는 것을 권해요)")){localStorage.removeItem(KEY);S=load();go("home");}};
+
+window.go=go;window.logSys=logSys;
+render();
+</script>
+
+</body>
+</html>
